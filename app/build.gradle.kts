@@ -4,6 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+
 android {
     namespace = "kz.caspy.app"
     compileSdk = 35
@@ -13,13 +14,62 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 2
-        versionName =  "1.0.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Включаем генерацию BuildConfig
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Три окружения приложения
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"https://dev.example.com/api\""
+            )
+        }
+
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"https://staging.example.com/api\""
+            )
+        }
+
+        create("prod") {
+            dimension = "environment"
+
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"https://api.example.com\""
+            )
+        }
+    }
+
     buildTypes {
+        debug {
+            isMinifyEnabled = false
+        }
+
         release {
             isMinifyEnabled = false
         }
@@ -29,11 +79,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
-    buildFeatures {
-        compose = true
-    }
 }
+
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")

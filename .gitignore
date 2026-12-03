@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local configuration and secrets
+local.properties
+.env
+*.jks
+*.keystore
