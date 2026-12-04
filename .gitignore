@@ -19,3 +19,9 @@ local.properties
 .env
 *.jks
 *.keystore
+
+
+# Signing configuration
+keystore.properties
+*.jks
+*.keystore

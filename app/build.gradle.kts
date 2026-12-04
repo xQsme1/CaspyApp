@@ -1,9 +1,9 @@
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-
 
 android {
     namespace = "kz.caspy.app"
@@ -16,11 +16,9 @@ android {
         versionCode = 2
         versionName = "1.0.0"
 
-        testInstrumentationRunner =
-            "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Включаем генерацию BuildConfig
     buildFeatures {
         compose = true
         buildConfig = true
@@ -65,13 +63,46 @@ android {
         }
     }
 
+    // Настройка собственной подписи
+    signingConfigs {
+        create("release") {
+            val keystorePropertiesFile =
+                rootProject.file("keystore.properties")
+
+            require(keystorePropertiesFile.exists()) {
+                "Файл keystore.properties не найден"
+            }
+
+            val keystoreProperties = Properties()
+            keystoreProperties.load(keystorePropertiesFile.inputStream())
+
+            storeFile = file(
+                keystoreProperties.getProperty("storeFile")
+            )
+            storePassword =
+                keystoreProperties.getProperty("storePassword")
+            keyAlias =
+                keystoreProperties.getProperty("keyAlias")
+            keyPassword =
+                keystoreProperties.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
         }
 
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+
+            isMinifyEnabled = true
+            isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 
@@ -80,7 +111,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
-
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
@@ -97,4 +127,3 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("io.coil-kt:coil-compose:2.7.0")
 }
-
