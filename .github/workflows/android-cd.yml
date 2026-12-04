@@ -41,9 +41,12 @@ jobs:
           printf 'keyAlias=%s\n' "$KEY_ALIAS" >> keystore.properties
           printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> keystore.properties
 
+      - name: Grant execute permission
+        run: chmod +x gradlew
+  
       - name: Build signed AAB
         run: ./gradlew bundleProdRelease
-
+      
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
